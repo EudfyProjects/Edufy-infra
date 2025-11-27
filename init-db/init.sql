@@ -15,3 +15,4 @@ GRANT ALL PRIVILEGES ON edufy_edufyuser_db.* TO 'assa'@'%';
 GRANT ALL PRIVILEGES ON edufy_genre_db.* TO 'assa'@'%';
 GRANT ALL PRIVILEGES ON edufy_thumb_db.* TO 'assa'@'%';
 
+
