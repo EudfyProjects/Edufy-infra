@@ -1,6 +1,7 @@
 # Edufy-infra
 ## Overview
 This project contains files that is needed to run all the EdufyProjects together. The `init.sql` needs to be in the package `init.db`. 
+
 ---
 ## 🐳 Docker
 - Docker network: `edufy-network`
