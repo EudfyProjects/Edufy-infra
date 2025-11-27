@@ -1,0 +1,228 @@
+version: '3.8'
+#ED-164-SA
+
+services:
+  eureka:
+    build:
+      context: ./EdufyEurekaServer
+      dockerfile: Dockerfile
+    container_name: eureka-service
+    ports:
+      - "8761:8761"
+    networks:
+      - edufy-network
+    healthcheck:
+      test: ["CMD","wget","--spider","-q","http://localhost:8761"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gateway:
+    build:
+      context: ./EdufyGateway
+      dockerfile: Dockerfile
+    container_name: gateway
+    ports:
+      - "4545:4545"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  pod-service:
+    build:
+      context: ./EdufyPod
+      dockerfile: Dockerfile
+    container_name: pod-service
+    ports:
+      - "8282:8282"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_pod_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  music-service:
+    build:
+      context: ./EdufyMusic
+      dockerfile: Dockerfile
+    container_name: music-service
+    ports:
+      - "8181:8181"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_music_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  video-service:
+    build:
+      context: ./EdufyVideo
+      dockerfile: Dockerfile
+    container_name: video-service
+    ports:
+      - "8383:8383"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_video_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+
+
+  creator-service:
+    build:
+      context: ./EdufyCreator
+      dockerfile: Dockerfile
+    container_name: creator-service
+    ports:
+      - "8787:8787"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_creator_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  user-service:
+    build:
+      context: ./EdufyUser
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "8686:8686"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_edufyuser_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  genre-service:
+    build:
+      context: ./EdufyGenre
+      dockerfile: Dockerfile
+    container_name: genre-service
+    ports:
+      - "8585:8585"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_genre_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  thumb-service:
+    build:
+      context: ./EdufyThumb
+      dockerfile: Dockerfile
+    container_name: thumb-service
+    ports:
+      - "8484:8484"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://edufy-mysql:3306/edufy_thumb_db
+      SPRING_DATASOURCE_USERNAME: assa
+      SPRING_DATASOURCE_PASSWORD: assa
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+  utility-service:
+    build:
+      context: ./EdufyUtility
+      dockerfile: Dockerfile
+    container_name: utility-service
+    ports:
+      - "8888:8888"
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka:8761/eureka/
+    depends_on:
+      eureka:
+        condition: service_healthy
+    networks:
+      - edufy-network
+
+
+
+
+
+  mysql:
+    image: mysql:8.0
+    container_name: edufy-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: assa
+      MYSQL_USER: assa
+      MYSQL_PASSWORD: assa
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init-db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - edufy-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping","-h", "localhost", "-passa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
+
+networks:
+  edufy-network:
