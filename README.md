@@ -38,4 +38,6 @@ This project contains files that is needed to run all the EdufyProjects together
   - `SHOW TABLES;` - Shows the tables in that db
   - `DESCRIBE table_name;` - Shows the attributes on a table
   - `SELECT * FROM podcast_episode LIMIT 20;` - Shows the first 20 podcast episodes
+---
+  >_Note: README made by [SaraSnail](https://github.com/SaraSnail)_
 
